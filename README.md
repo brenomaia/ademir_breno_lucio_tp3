@@ -1,4 +1,4 @@
-# ademir_breno_lucio_tp2
+# ademir_breno_lucio_tp3
 
 Objetivo: EDA completo do *Customer Support Ticket Dataset* e API FastAPI com controles OWASP Top 10 (banco SQLite com SQLModel, `extra='forbid'`, proteção contra BOLA, headers de segurança, CORS e rate limiting), auditada com OWASP ZAP.
 
