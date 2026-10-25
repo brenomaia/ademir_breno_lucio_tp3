@@ -1,7 +1,10 @@
 from typing import Optional
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field as PydanticField
 from sqlmodel import Field, SQLModel
+
+
+MAX_TEXT_LENGTH = 2000
 
 
 class Prediction(SQLModel, table=True):
@@ -17,7 +20,9 @@ class Prediction(SQLModel, table=True):
 class PredictRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    text: str
+    # texto vazio nao tem o que classificar e texto sem limite permite
+    # gravar payloads enormes no banco (abuso de recurso)
+    text: str = PydanticField(min_length=1, max_length=MAX_TEXT_LENGTH)
 
 
 class PredictionResponse(BaseModel):
