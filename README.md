@@ -30,10 +30,11 @@ Objetivo: EDA completo do *Customer Support Ticket Dataset* e API FastAPI com co
 
 ### Banco de Dados
 
-O `database.db` já está no repositório. Para recriar e popular o banco:
+O `database.db` já está no repositório. Dentro de `fastapi/`:
 
 ```bash
-python sqlite_database.py
+python sqlite_database.py   # apaga e recria as tabelas, já com os dados de exemplo
+python sqlite_populate.py   # só insere os dados de exemplo em um banco existente (não duplica)
 ```
 
 | Usuário | Senha | Predictions |
@@ -54,7 +55,16 @@ A API estará disponível em `http://127.0.0.1:8000`
 #### Documentação Interativa
 
 - Swagger UI: `http://127.0.0.1:8000/docs`
-- ReDoc: `http://127.0.0.1:8000/redoc`
+
+O Swagger UI é carregado do CDN com a versão fixa e o atributo `integrity` (SRI). O ReDoc foi desligado (ver `zap/scan_passivo_zap_TP3.md`).
+
+#### Acesso público (Cloudflare Tunnel)
+
+Com a API rodando, em outro terminal:
+
+```bash
+cloudflared tunnel --url http://localhost:8000
+```
 
 ### Endpoints Principais
 
@@ -84,11 +94,9 @@ curl -X POST "http://127.0.0.1:8000/auth/token" \
 |----------|---------------|
 | Campos extras | `extra="forbid"` no body do `/predict` (422) |
 | BOLA | `/predictions/{id}` retorna 404 se a predição for de outro usuário |
-| Headers | HSTS, X-Frame-Options, X-Content-Type-Options e CSP (sem CSP em `/docs` e `/redoc`) |
+| Headers | HSTS, X-Frame-Options, X-Content-Type-Options e CSP (`default-src 'none'` nas rotas da API; CSP própria no `/docs`) |
 | CORS | Apenas `http://localhost:3000` |
-| Rate limit | `/auth/token` com 10 requisições por minuto por IP (429) |
-
-O limite de 10/min equivale a uma tentativa a cada 6 segundos, ritmo que uma pessoa digitando a senha não atinge. Um script de força bruta fica limitado a 600 senhas por hora por IP.
+| Rate limit | `/auth/token` com 10 requisições por minuto por IP no acesso local (429) |
 
 ### Testes
 
@@ -122,6 +130,10 @@ O workflow `.github/workflows/ci.yml` roda a cada `push`: faz checkout, configur
 
 Os demais controles (BOLA, `extra="forbid"`, rate limit, JWT) já funcionavam corretamente e só receberam testes.
 
+### Notebook do EDA
+
+Com as dependências de `fastapi/requirements.txt` instaladas (inclui pandas, matplotlib, seaborn, scipy e scikit-learn), abra `eda/eda_tp3.ipynb` no Jupyter ou no VS Code e execute as células em ordem.
+
 ### Estrutura do Projeto
 
 - `data/` - Dataset (customer_support_tickets.csv)
@@ -131,10 +143,11 @@ Os demais controles (BOLA, `extra="forbid"`, rate limit, JWT) já funcionavam co
 - `fastapi/security/` - Helpers de autenticação JWT e rate limit
 - `fastapi/models/` - Modelos de dados (SQLModel e Pydantic)
 - `fastapi/database.py` - Conexão com o banco via SQLModel
-- `fastapi/sqlite_database.py` - Criação e população do banco (sqlite3)
+- `fastapi/sqlite_database.py` - Criação e população inicial do banco (sqlite3)
+- `fastapi/sqlite_populate.py` - Dados de exemplo e população do banco
 - `fastapi/database.db` - Banco SQLite
 - `fastapi/requirements.txt` - Dependências Python
 - `tests/` - Testes pytest (`conftest.py` + um arquivo por aspecto de segurança)
 - `.github/workflows/ci.yml` - Pipeline de CI (GitHub Actions)
-- `zap/` - Relatório do OWASP ZAP e análise dos findings
-- `others/` - DFD
+- `zap/` - Relatórios do OWASP ZAP (antes e depois das correções), plano do scan e análise em `scan_passivo_zap_TP3.md`; `zap/tp2/` guarda a entrega do TP2
+- `others/` - DFD e `planejamento.md` (modelo candidato, CountVectorizer e alvo do teste adversarial)

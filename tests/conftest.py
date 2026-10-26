@@ -23,7 +23,7 @@ from database import get_session  # noqa: E402
 from main import app  # noqa: E402
 from security.rate_limit import limiter  # noqa: E402
 
-# Dados semeados por sqlite_database.py
+# Dados semeados por sqlite_populate.py
 ADMIN = ("admin", "admin")
 CLIENTE = ("cliente", "cliente123")
 ADMIN_PREDICTION_IDS = (1, 2)
